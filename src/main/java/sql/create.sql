@@ -18,16 +18,16 @@ create table workout_class(
     foreign key (instructor_id) references instructor(id)
 
 );
-insert into instructor (name,phone) values
+insert ignore into instructor (name,phone) values
                     ('Jonatan Svensson','0707112233'),
                     ('Mia Jansson', '0707122334');
 
-
-insert into workout_class (name, weekday, start_time, max_spots, instructor_id) values
+truncate table workout_class;
+replace into workout_class (name, weekday, start_time, max_spots, instructor_id) values
     ('svettas till döds', 'TUESDAY','09:30:00',30,1),
     ('Cross Fit extreme','TUESDAY','06:00:00',49,1),
     ('Hoppgympa', 'WEDNESDAY','19:00:00',40,1),
-    ('Strykepass','Thursday','18:30:00',20,1);
+    ('Styrkepass','Thursday','18:30:00',20,1);
 
 select * from workout_class where weekday='TUESDAY' ORDER BY start_time;
 
