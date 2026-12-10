@@ -36,3 +36,6 @@ from workout_class join instructor where instructor.id = workout_class.instructo
 
 select instructor.name,count(instructor_id)from workout_class as antal_pass_per_instruktör
 join instructor where instructor.id = instructor_id group by instructor.name;
+
+select instructor.id, instructor.name from instructor left join workout_class ON instructor.id = workout_class.instructor_id
+where workout_class.id is null;

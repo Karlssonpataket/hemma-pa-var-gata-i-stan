@@ -60,3 +60,9 @@ sql svar3:
 Jonatan Svensson,4
 
 sql fråga 4:
+select instructor.id, instructor.name from instructor left join workout_class ON instructor.id = workout_class.instructor_id
+where workout_class.id is null;
+
+sql svar 4:
+2,Mia Jansson
+
