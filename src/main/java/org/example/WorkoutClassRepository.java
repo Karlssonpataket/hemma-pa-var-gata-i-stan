@@ -1,6 +1,9 @@
 package org.example;
 
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
 import jakarta.persistence.PersistenceConfiguration;
 
 public class WorkoutClassRepository {
@@ -14,5 +17,16 @@ public class WorkoutClassRepository {
                 .property("jakarta.persistence.jdbc.url", System.getenv("MYSQL_URL"))
                 .property("jakarta.persistence.jdbc.user", System.getenv("MYSQL_USER"))
                 .property("jakarta.persistence.jdbc.password", System.getenv("MYSQL_PASS"));
-    }
+
+        try (EntityManagerFactory emf = Persistence.createEntityManagerFactory(config);
+             EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+
+
+        }catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        }
+
 }
