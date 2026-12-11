@@ -36,6 +36,9 @@ public class Main {
             //update
             print(repo.update(4,new WorkoutClassInfo
                     ("Spinning", DayOfWeek.THURSDAY, LocalTime.of(12,30,00), 30,2)));
+            //delete
+            int idnr = 5;
+            IO.println("Borttagning av träningspass " + idnr + " lyckades: " + (repo.delete( idnr) ? "JA" : "NEJ"));
             printList(repo.findAll());
         }catch (Exception e) {
             e.printStackTrace();

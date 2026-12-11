@@ -118,6 +118,27 @@ public class WorkoutClassRepository {
             }
         }
     }
+    public boolean delete(int id) {
+        try (EntityManager em = emf.createEntityManager()) {
+            EntityTransaction tx = em.getTransaction();
+            try {
+                tx.begin();
+
+                WorkoutClass wc = em.find(WorkoutClass.class, id);
+                if (wc == null) {
+                    tx.rollback();
+                    return false;
+                }
+
+                em.remove(wc);
+                tx.commit();
+                return true;
+            } catch (Exception e) {
+                if (tx.isActive()) tx.rollback();
+                throw e;
+            }
+        }
+    }
 
 
 }
