@@ -7,6 +7,7 @@ import jakarta.persistence.PersistenceConfiguration;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.util.List;
 
 public class Main {
     static void main() {
@@ -23,14 +24,19 @@ public class Main {
         try (EntityManagerFactory emf = Persistence.createEntityManagerFactory(config)){
 
             WorkoutClassRepository repo = new WorkoutClassRepository(emf);
-            //Create
+            //create
             WorkoutClass newWorkOutCLass = repo.create(new WorkoutClassInfo
                     ("Yoga", DayOfWeek.MONDAY, LocalTime.of(11,00,00), 40,1));
 
             print(newWorkOutCLass);
-            // FindById
+            //findById
             print(repo.findById(4));
-
+            //findALL
+            printList(repo.findAll());
+            //update
+            print(repo.update(4,new WorkoutClassInfo
+                    ("Spinning", DayOfWeek.THURSDAY, LocalTime.of(12,30,00), 30,2)));
+            printList(repo.findAll());
         }catch (Exception e) {
             e.printStackTrace();
         }
@@ -38,10 +44,7 @@ public class Main {
     }
 
     public static void print(WorkoutClass wc) {
-        System.out.printf("%-4s | %-22s | %-10s | %-8s | %-10s | %s%n",
-                "ID", "Pass", "Dag", "Tid", "Platser", "Instruktör"
-        );
-        System.out.println("-".repeat(72));
+        printHeader();
         System.out.printf("%-4d | %-22s | %-10s | %-8s | %2d platser | %s%n",
                 wc.getId(),
                 wc.getName(),
@@ -50,6 +53,26 @@ public class Main {
                 wc.getMaxSpots(),
                 wc.getInstructor().getId()
         );
+    }
+    public static void printList(List<WorkoutClass> list) {
+        printHeader();
+
+        for (WorkoutClass wc : list) {
+            System.out.printf("%-4d | %-22s | %-10s | %-8s | %2d platser | %s%n",
+                    wc.getId(),
+                    wc.getName(),
+                    wc.getWeekday(),
+                    wc.getStartTime(),
+                    wc.getMaxSpots(),
+                    wc.getInstructor() != null ? wc.getInstructor().getId() : "-"
+            );
+        }
+    }
+    public static void printHeader() {
+        System.out.printf("%-4s | %-22s | %-10s | %-8s | %-10s | %s%n",
+                "ID", "Pass", "Dag", "Tid", "Platser", "Instruktör"
+        );
+        System.out.println("-".repeat(72));
     }
 
 }

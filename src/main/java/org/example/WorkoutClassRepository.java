@@ -3,6 +3,9 @@ package org.example;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
+
+import java.util.List;
 
 public class WorkoutClassRepository {
 
@@ -65,4 +68,56 @@ public class WorkoutClassRepository {
             }
         }
     }
+    public List<WorkoutClass> findAll() {
+        try (EntityManager em = emf.createEntityManager()) {
+            var tx = em.getTransaction();
+            try {
+                tx.begin();
+
+                List<WorkoutClass> wc = em.createQuery("SELECT wc FROM WorkoutClass wc ").getResultList();
+
+
+                tx.commit();
+
+
+                return wc;
+            } catch (Exception e) {
+                if (!tx.isActive())
+                    tx.rollback();
+                throw e;
+            }
+        }
+    }
+    public WorkoutClass update(int id, WorkoutClassInfo input) {
+        try (EntityManager em = emf.createEntityManager()) {
+            EntityTransaction tx = em.getTransaction();
+            try {
+                tx.begin();
+
+
+                WorkoutClass wc = em.find(WorkoutClass.class, id);
+                if (wc == null) {
+                    throw new IllegalArgumentException("Inget pass hittades med id: " + id);
+                }
+
+
+                Instructor instructor = em.getReference(Instructor.class, input.instructorId());
+                wc.setName(input.name());
+                wc.setWeekday(input.weekday());
+                wc.setStartTime(input.startTime());
+                wc.setMaxSpots(input.maxSpots());
+                wc.setInstructor(instructor);
+
+
+                tx.commit();
+                em.refresh(wc);
+                return wc;
+            } catch (Exception e) {
+                if (tx.isActive()) tx.rollback();
+                throw e;
+            }
+        }
+    }
+
+
 }
