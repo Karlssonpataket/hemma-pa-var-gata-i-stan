@@ -35,11 +35,16 @@ public class Main {
             printList(repo.findAll());
             //update
             print(repo.update(4,new WorkoutClassInfo
-                    ("Spinning", DayOfWeek.THURSDAY, LocalTime.of(12,30,00), 30,2)));
+                    ("Spinning", DayOfWeek.TUESDAY, LocalTime.of(12,30,00), 30,2)));
             //delete
-            int idnr = 5;
+            int idnr = 2;
             IO.println("Borttagning av träningspass " + idnr + " lyckades: " + (repo.delete( idnr) ? "JA" : "NEJ"));
+            // findByWeekday
+            IO.println("\nPass på tisdagar:");
+            printList(repo.findByWeekday(DayOfWeek.TUESDAY));
+            //print too se the possible changes.
             printList(repo.findAll());
+
         }catch (Exception e) {
             e.printStackTrace();
         }

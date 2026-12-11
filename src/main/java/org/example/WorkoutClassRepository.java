@@ -5,6 +5,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 
+import java.time.DayOfWeek;
 import java.util.List;
 
 public class WorkoutClassRepository {
@@ -37,7 +38,7 @@ public class WorkoutClassRepository {
 
                 return wc;
             } catch (Exception e) {
-                if (!tx.isActive())
+                if (tx.isActive())
                     tx.rollback();
                 throw e;
             }
@@ -62,7 +63,7 @@ public class WorkoutClassRepository {
 
                 return wc;
             } catch (Exception e) {
-                if (!tx.isActive())
+                if (tx.isActive())
                     tx.rollback();
                 throw e;
             }
@@ -82,7 +83,7 @@ public class WorkoutClassRepository {
 
                 return wc;
             } catch (Exception e) {
-                if (!tx.isActive())
+                if (tx.isActive())
                     tx.rollback();
                 throw e;
             }
@@ -138,7 +139,29 @@ public class WorkoutClassRepository {
                 throw e;
             }
         }
+
     }
+    public List<WorkoutClass> findByWeekday(DayOfWeek weekday) {
+        try (EntityManager em = emf.createEntityManager()) {
+            EntityTransaction tx = em.getTransaction();
+            try {
+                tx.begin();
+
+                List<WorkoutClass> wc = em.createQuery(
+                                "SELECT wc FROM WorkoutClass wc WHERE wc.weekday = :weekday ORDER BY wc.startTime",
+                                WorkoutClass.class
+                        )
+                        .setParameter("weekday", weekday)
+                        .getResultList();
+
+                tx.commit();
+                return wc;
+            } catch (Exception e) {
+                if (tx.isActive()) tx.rollback();
+                throw e;
+            }
 
 
+        }
+    }
 }
