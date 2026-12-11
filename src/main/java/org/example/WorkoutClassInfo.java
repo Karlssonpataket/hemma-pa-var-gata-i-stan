@@ -7,8 +7,8 @@ public record WorkoutClassInfo(
         String name,
         DayOfWeek weekday,
         LocalTime startTime,
-        short maxSpots,
-        short instructorId
+        Integer maxSpots,
+        int instructorId
 ) {
     public WorkoutClassInfo {
                 if (name == null || name.isBlank()) {

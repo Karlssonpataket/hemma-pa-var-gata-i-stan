@@ -3,30 +3,42 @@ package org.example;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.Persistence;
-import jakarta.persistence.PersistenceConfiguration;
 
 public class WorkoutClassRepository {
-    static void main() {
-        PersistenceConfiguration config = new PersistenceConfiguration("mysql")
-                .managedClass(WorkoutClass.class)
-                .managedClass(Instructor.class)
-                .property("hibernate.show_sql", "true")
-                .property("hibernate.format_sql", "true")
-                .property("hibernate.highlight_sql","true")
-                .property("jakarta.persistence.jdbc.url", System.getenv("MYSQL_URL"))
-                .property("jakarta.persistence.jdbc.user", System.getenv("MYSQL_USER"))
-                .property("jakarta.persistence.jdbc.password", System.getenv("MYSQL_PASS"));
 
-        try (EntityManagerFactory emf = Persistence.createEntityManagerFactory(config);
-             EntityManager em = emf.createEntityManager()) {
-            em.getTransaction().begin();
+    private final EntityManagerFactory emf;
 
+    public WorkoutClassRepository(EntityManagerFactory emf) {
+        this.emf = emf;
+    }
 
-        }catch (Exception e) {
-            e.printStackTrace();
+    public WorkoutClass create(WorkoutClassInfo input){
+        try(EntityManager em = emf.createEntityManager()) {
+            var tx = em.getTransaction();
+            try {
+                tx.begin();
+
+                Instructor instructor = em.getReference(Instructor.class, input.instructorId());
+                WorkoutClass wc = new WorkoutClass();
+
+                wc.setName(input.name());
+                wc.setWeekday(input.weekday());
+                wc.setStartTime(input.startTime());
+                wc.setMaxSpots(input.maxSpots());
+                wc.setInstructor(instructor);
+                em.persist(wc);
+
+                tx.commit();
+
+                em.refresh(wc);
+
+                return wc;
+            } catch (Exception e) {
+                if (!tx.isActive())
+                    tx.rollback();
+                throw e;
+            }
         }
-
-        }
+    }
 
 }

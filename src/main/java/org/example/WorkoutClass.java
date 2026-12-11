@@ -2,6 +2,7 @@ package org.example;
 
 import jakarta.persistence.*;
 
+import java.time.DayOfWeek;
 import java.time.LocalTime;
 
 @Entity
@@ -15,15 +16,15 @@ public class WorkoutClass {
     @Column(name = "name")
     private String name;
 
-    @Lob
+    @Enumerated(EnumType.STRING)
     @Column(name = "weekday")
-    private String weekday;
+    private DayOfWeek weekday;
 
     @Column(name = "start_time", nullable = false)
     private LocalTime startTime;
 
     @Column(name = "max_spots")
-    private Short maxSpots;
+    private Integer maxSpots;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "instructor_id")
@@ -45,11 +46,11 @@ public class WorkoutClass {
         this.name = name;
     }
 
-    public String getWeekday() {
+    public DayOfWeek getWeekday() {
         return weekday;
     }
 
-    public void setWeekday(String weekday) {
+    public void setWeekday(DayOfWeek weekday) {
         this.weekday = weekday;
     }
 
@@ -61,11 +62,11 @@ public class WorkoutClass {
         this.startTime = startTime;
     }
 
-    public Short getMaxSpots() {
+    public Integer getMaxSpots() {
         return maxSpots;
     }
 
-    public void setMaxSpots(Short maxSpots) {
+    public void setMaxSpots(Integer maxSpots) {
         this.maxSpots = maxSpots;
     }
 

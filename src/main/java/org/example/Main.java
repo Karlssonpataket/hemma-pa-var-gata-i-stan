@@ -1,4 +1,51 @@
 package org.example;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+import jakarta.persistence.PersistenceConfiguration;
+
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+
 public class Main {
+    static void main() {
+        PersistenceConfiguration config = new PersistenceConfiguration("mysql")
+                .managedClass(WorkoutClass.class)
+                .managedClass(Instructor.class)
+                .property("hibernate.show_sql", "true")
+                .property("hibernate.format_sql", "true")
+                .property("hibernate.highlight_sql","true")
+                .property("jakarta.persistence.jdbc.url", System.getenv("MYSQL_URL"))
+                .property("jakarta.persistence.jdbc.user", System.getenv("MYSQL_USER"))
+                .property("jakarta.persistence.jdbc.password", System.getenv("MYSQL_PASS"));
+
+        try (EntityManagerFactory emf = Persistence.createEntityManagerFactory(config)){
+
+            WorkoutClassRepository repo = new WorkoutClassRepository(emf);
+
+            WorkoutClass newWorkOutCLass = repo.create(new WorkoutClassInfo
+                    ("Yoga", DayOfWeek.MONDAY, LocalTime.of(11,00,00), 40,1));
+
+            print(newWorkOutCLass);
+            IO.println("Pass inlagt: " + newWorkOutCLass);
+
+        }catch (Exception e) {
+            e.printStackTrace();
+        }
+
+    }
+
+    public static void print(WorkoutClass wc) {
+
+        System.out.printf("%-4d | %-22s | %-10s | %-8s | %2d platser | %s%n",
+                wc.getId(),
+                wc.getName(),
+                wc.getWeekday(),
+                wc.getStartTime(),
+                wc.getMaxSpots(),
+                wc.getInstructor().getId()
+        );
+    }
+
 }
