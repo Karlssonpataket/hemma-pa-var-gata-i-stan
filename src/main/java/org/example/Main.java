@@ -23,12 +23,13 @@ public class Main {
         try (EntityManagerFactory emf = Persistence.createEntityManagerFactory(config)){
 
             WorkoutClassRepository repo = new WorkoutClassRepository(emf);
-
+            //Create
             WorkoutClass newWorkOutCLass = repo.create(new WorkoutClassInfo
                     ("Yoga", DayOfWeek.MONDAY, LocalTime.of(11,00,00), 40,1));
 
             print(newWorkOutCLass);
-            IO.println("Pass inlagt: " + newWorkOutCLass);
+            // FindById
+            print(repo.findById(4));
 
         }catch (Exception e) {
             e.printStackTrace();
@@ -37,7 +38,10 @@ public class Main {
     }
 
     public static void print(WorkoutClass wc) {
-
+        System.out.printf("%-4s | %-22s | %-10s | %-8s | %-10s | %s%n",
+                "ID", "Pass", "Dag", "Tid", "Platser", "Instruktör"
+        );
+        System.out.println("-".repeat(72));
         System.out.printf("%-4d | %-22s | %-10s | %-8s | %2d platser | %s%n",
                 wc.getId(),
                 wc.getName(),

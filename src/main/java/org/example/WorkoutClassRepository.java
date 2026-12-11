@@ -12,8 +12,8 @@ public class WorkoutClassRepository {
         this.emf = emf;
     }
 
-    public WorkoutClass create(WorkoutClassInfo input){
-        try(EntityManager em = emf.createEntityManager()) {
+    public WorkoutClass create(WorkoutClassInfo input) {
+        try (EntityManager em = emf.createEntityManager()) {
             var tx = em.getTransaction();
             try {
                 tx.begin();
@@ -41,4 +41,28 @@ public class WorkoutClassRepository {
         }
     }
 
+    public WorkoutClass findById(int id) {
+        try (EntityManager em = emf.createEntityManager()) {
+            var tx = em.getTransaction();
+            try {
+                tx.begin();
+
+                WorkoutClass wc = em.createQuery(
+                                "SELECT wc FROM WorkoutClass wc WHERE wc.id = :id",
+                                WorkoutClass.class
+                        )
+                        .setParameter("id", id)
+                        .getSingleResult();
+
+                tx.commit();
+
+
+                return wc;
+            } catch (Exception e) {
+                if (!tx.isActive())
+                    tx.rollback();
+                throw e;
+            }
+        }
+    }
 }
